@@ -1,18 +1,5 @@
-# Copa da Várzea (primeira versão)
+# Copa da Várzea
 
-## Rodar localmente
-1. No Supabase, crie um projeto, execute `supabase/schema.sql` no SQL Editor e ative Authentication > Anonymous sign-ins.
-2. No painel do Spotify for Developers, crie um app e cadastre a Redirect URI `http://127.0.0.1:3000/`.
-3. Copie `.env.example` para `.env.local` e preencha.
-4. `npm install` e `npm run dev`, depois abra http://127.0.0.1:3000 (não use localhost).
+Site estático no GitHub Pages. Para testar, sirva a pasta por HTTP em localhost. A edição é feita em src/app.tsx. Compile com npx tsc src/app.tsx --jsx react --target es2020 --noCheck --outFile app.js (TypeScript 5.6+).
 
-## Publicar
-Suba para o GitHub, importe na Vercel, cadastre as três variáveis e adicione a URL publicada (com `/` no final) às Redirect URIs.
-
-## Como jogar
-Importe a playlist, crie a sala, envie o convite, carregue os áudios que você tem autorização para usar e sorteie.
-A importação fica vinculada ao navegador do apresentador (sessão anônima): limpar os dados perde o acesso.
-
-## Ainda não implementado
-Fase de grupos, Rei da Mesa, Batalha livre, áudio remoto sincronizado, chat, reações,
-demais estatísticas, histórico, animações, atalhos, gestão de participantes, correção de resultados e testes automatizados.
+O anfitrião coordena votos por PeerJS e salva a última copa no navegador. Para retomar, abra o site no mesmo perfil e reconecte os convidados. O áudio precisa ser selecionado de novo. Use em grupos de confiança. Para atualizar a playlist, informe o Client ID público do Spotify e cadastre o endereço do site com a barra final como redirect.
