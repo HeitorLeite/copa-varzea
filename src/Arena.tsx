@@ -318,9 +318,11 @@ export function Arena({ r, live, open, edit, bracket, blocked }: ArenaProps) {
                   <b>{phase(m.round)}</b>
                   <em>VS</em>
                   <small>
-                    Confronto
+                    <span>Confronto</span>
                     <br />
-                    {matches.indexOf(m) + 1} de {matches.length}
+                    <span>
+                      {matches.indexOf(m) + 1} de {matches.length}
+                    </span>
                   </small>
                 </div>
               )}
@@ -345,20 +347,22 @@ export function Arena({ r, live, open, edit, bracket, blocked }: ArenaProps) {
                   command={!host && sync ? audio : undefined}
                   broadcast={host && sync ? (msg) => play.current(msg) : undefined}
                 />
-                <div className="fighterTools">
-                  {host && (
-                    <button className="subtle" onClick={() => open(t)}>
-                      <Link2 />
-                      Trocar link/embed
-                    </button>
-                  )}
-                  {won && (
-                    <strong>
-                      <Crown />
-                      Vencedora
-                    </strong>
-                  )}
-                </div>
+                {(host || won) && (
+                  <div className="fighterTools">
+                    {host && (
+                      <button className="subtle" onClick={() => open(t)}>
+                        <Link2 />
+                        Trocar link/embed
+                      </button>
+                    )}
+                    {won && (
+                      <strong>
+                        <Crown />
+                        Vencedora
+                      </strong>
+                    )}
+                  </div>
+                )}
                 {voting ? (
                   <button
                     disabled={!host && !online}
@@ -542,7 +546,10 @@ export function Final({
             Voto do contra
           </h3>
           <strong>{data.against.map((p) => p.name).join(', ') || 'Ninguém'}</strong>
-          <p>{data.against[0]?.total || 0} voto(s) em eliminadas</p>
+          <p>
+            {data.against[0]?.total || 0}{' '}
+            {data.against[0]?.total === 1 ? 'voto em eliminada' : 'votos em eliminadas'}
+          </p>
         </article>
       </div>
       <div className="row wrap endActions">

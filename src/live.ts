@@ -56,6 +56,8 @@ export function useLive(entry: Entry) {
     const tab = crypto.randomUUID()
     function broadcast(p: Playback) {
       if (!host || !current?.settings.sync) return
+      // A pausa do vídeo anterior pode chegar depois do início do próximo.
+      if (!p.playing && latest?.playing && latest.id !== p.id) return
       latest = p
       stamp = now()
       guests.forEach((w) => w.send({ type: 'audio', data: p }))
@@ -139,10 +141,13 @@ export function useLive(entry: Entry) {
       }
       if (linked && linked !== w) return
       if (msg.type === 'state' && msg.data?.code === code) {
+        if (joined && current && current.revision > msg.data.revision) return
+        if (current?.index !== msg.data.index || !msg.data.settings.sync || msg.data.stage === 'done')
+          setAudio(undefined)
         linked = w
         joined = true
         setOnline(true)
-        setStatus('Conectado')
+        setStatus(w.local ? 'Conexão entre abas' : 'Conexão WebRTC')
         offset.current = msg.at - now()
         setMe(msg.me)
         current = msg.data
@@ -304,8 +309,8 @@ export function useLive(entry: Entry) {
       update({ ...current, players: current.players.map((p) => ({ ...p, online: p.id === HOST })) })
       later(connect, 80)
     } else {
-      local.send(hello)
-      later(connect, 650)
+      // Tenta o mesmo transporte das conexões entre aparelhos primeiro.
+      later(connect, 80)
     }
     const tick = setInterval(() => {
       if (!disposed && host && current?.deadline && now() >= current.deadline)
@@ -328,7 +333,7 @@ export function useLive(entry: Entry) {
           w.close()
         } else linked.send({ type: 'ping' })
       } else {
-        if (!linked) local.send(hello)
+        if (!linked && !connecting) local.send(hello)
         void connect()
       }
     }, 3500)

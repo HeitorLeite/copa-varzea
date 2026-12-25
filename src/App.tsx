@@ -28,7 +28,7 @@ import {
   SlidersHorizontal,
   RadioTower,
 } from 'lucide-react'
-import { motion, MotionConfig } from 'framer-motion'
+import { MotionConfig } from 'framer-motion'
 import {
   type Track,
   type Settings,
@@ -560,7 +560,8 @@ function Session({ entry, exit }: { entry: Entry; exit: () => void }) {
     { room: r, host, status, online, saved, send, me } = live
   const [show, V] = useState(false),
     [edit, E] = useState<Track>(),
-    [leaving, F] = useState(false)
+    [leaving, F] = useState(false),
+    [discard, setDiscard] = useState(false)
   const link = location.origin + location.pathname + '?sala=' + entry.code
   if (!r)
     return (
@@ -691,7 +692,7 @@ function Session({ entry, exit }: { entry: Entry; exit: () => void }) {
                   <p className="note">Mantenha esta aba aberta para receber os votos.</p>
                 </>
               ) : (
-                <p className="note">Aguardando o anfitrião iniciar.</p>
+                <p className="note">{online && status + ' · '} Aguardando o anfitrião iniciar.</p>
               )}
             </section>
             <People room={r} me={me} online={online} />
@@ -714,17 +715,46 @@ function Session({ entry, exit }: { entry: Entry; exit: () => void }) {
         </main>
       )}
       {show && <Bracket room={r} close={() => V(false)} />}
-      {host && edit && <Editor t={edit} close={() => E(undefined)} save={editTrack} />}
+      {host && edit && (
+        <Editor t={edit} preview={r.stage === 'lobby'} close={() => E(undefined)} save={editTrack} />
+      )}
       {leaving && (
-        <Modal title="Sair da sala?" close={() => F(false)}>
+        <Modal
+          title="Sair da sala?"
+          close={() => {
+            F(false)
+            setDiscard(false)
+          }}
+        >
           <div className="form">
             <p>
               {host
                 ? 'Os convidados serão desconectados. Você pode retomar a última sala neste navegador.'
                 : 'Você poderá voltar usando o mesmo código.'}
             </p>
-            <button className="primary" onClick={exit}>
-              Sair da sala
+            {host && (
+              <label className="row">
+                <input
+                  type="checkbox"
+                  checked={discard}
+                  onChange={(e) => setDiscard(e.target.checked)}
+                />
+                Apagar o progresso desta sala ao sair
+              </label>
+            )}
+            <button
+              className="primary"
+              onClick={() => {
+                if (
+                  host &&
+                  discard &&
+                  read<{ room: Room } | null>('last', null)?.room?.code === entry.code
+                )
+                  write('last', null)
+                exit()
+              }}
+            >
+              {host && discard ? 'Encerrar e apagar progresso' : 'Sair da sala'}
             </button>
           </div>
         </Modal>

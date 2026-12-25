@@ -1,5 +1,6 @@
 // Entrada estática para GitHub Pages. Compartilha componentes e regras com o App Router.
 import { build } from 'esbuild'
+import { createHash } from 'node:crypto'
 import { writeFileSync, readFileSync, mkdirSync, copyFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -85,6 +86,7 @@ if (!cdn) {
   css = css.slice(0, idx) + tailwind + '\n' + css.slice(idx)
 }
 writeFileSync('out/copa.css', css)
+const revision = createHash('sha256').update(css).update(readFileSync('out/copa.js')).digest('hex').slice(0,12)
 const urls = [
   'react@18.3.1/umd/react.production.min.js',
   'react-dom@18.3.1/umd/react-dom.production.min.js',
@@ -100,9 +102,9 @@ writeFileSync(
   `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Copa Musical</title><meta name="theme-color" content="#0b0e14"><meta name="description" content="Compare videoclipes, vote com os amigos e decida a campeã.">
-<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./copa.css">
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./copa.css?v=${revision}">
 ${scripts}
-<script defer src="./copa.js"></script>
+<script defer src="./copa.js?v=${revision}"></script>
 </head><body><div id="root"><div class="centerPage"><strong>Copa Musical</strong><small>Carregando o torneio…</small></div></div><noscript>Ative o JavaScript para jogar.</noscript></body></html>`,
 )
 for (const file of ['mark.svg', 'copa-musical/index.html']) copyFileSync('public/' + file, 'out/' + file)

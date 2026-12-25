@@ -1218,3 +1218,148 @@ kbd {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Mantém a lista acessível ao rolar nos dois formatos de arena. */
+.side {
+  align-self: start;
+  position: sticky;
+  top: 10px;
+  z-index: 3;
+}
+.fighterTools strong {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.fighterTools strong svg {
+  width: 15px;
+  height: 15px;
+}
+.fighter:has(.scores) .fighterTools {
+  margin-bottom: 3px;
+}
+.gameTop .row {
+  min-width: 0;
+}
+.gameTop .muted {
+  overflow-wrap: anywhere;
+}
+.session .name {
+  overflow-wrap: anywhere;
+}
+.session .side .people {
+  background-color: #131923ed;
+}
+@media (max-width: 1150px) {
+  .side {
+    top: 4px;
+  }
+  .roster {
+    scrollbar-width: thin;
+  }
+  .side .people {
+    box-shadow: 0 5px 15px #0002;
+  }
+}
+@media (min-width: 961px) and (max-height: 810px) {
+  .home .bar {
+    height: 58px;
+  }
+  .home .hero {
+    padding: 19px 34px;
+    margin: 17px 0 15px;
+    min-height: 198px;
+  }
+  .home .lp {
+    width: 28%;
+  }
+  .home .hero h1 {
+    font-size: 52px;
+    margin: 7px 0 16px;
+  }
+  .home .versus {
+    font-size: 91px;
+  }
+  .homeGrid .panel {
+    padding: 16px 22px;
+  }
+  .homeGrid .panelTitle {
+    margin-bottom: 10px;
+  }
+  .setup .form {
+    gap: 12px;
+  }
+  .preview .songBtn {
+    padding: 7px 0;
+  }
+  .preview .playlistSource {
+    padding: 8px 11px;
+  }
+  .preview .songPreview {
+    margin: 4px 0 8px;
+  }
+  .home footer {
+    padding: 14px 0 20px;
+  }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .session .bar {
+    height: 56px;
+  }
+  .session .gameTop {
+    min-height: 55px;
+    padding: 9px 0;
+  }
+  .session .fighter {
+    padding: 12px 15px;
+  }
+  .songHead {
+    min-height: 72px;
+    margin-bottom: 10px;
+  }
+  .songHead h2 {
+    font-size: clamp(22px, 2.04vw, 32px);
+  }
+  .seat {
+    font-size: 56px;
+  }
+  .fighter .controls {
+    margin: 9px 0;
+  }
+  .fighterTools {
+    margin: 3px 0 7px;
+    min-height: 20px;
+  }
+  .fighter .vote {
+    min-height: 42px;
+  }
+  .session .dock {
+    padding: 9px 14px;
+    margin-top: 13px;
+  }
+  .dock .primary {
+    min-height: 40px;
+  }
+  .playArea {
+    padding-bottom: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .versusPanel small {
+    justify-content: center;
+  }
+  .chips {
+    min-height: 0;
+  }
+}
+@media (max-width: 355px) {
+  .versusPanel {
+    gap: 6px;
+  }
+  .versusPanel small {
+    font-size: 8px;
+  }
+  .invite .facts b {
+    display: none;
+  }
+}

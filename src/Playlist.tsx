@@ -125,7 +125,17 @@ function useConfig() {
   }, [])
   return cfg
 }
-export function Editor({ t, close, save }: { t: Track; close: () => void; save: (t: Track) => void }) {
+export function Editor({
+  t,
+  close,
+  save,
+  preview = true,
+}: {
+  t: Track
+  close: () => void
+  save: (t: Track) => void
+  preview?: boolean
+}) {
   const [track, D] = useState(t),
     [input, I] = useState(t.youtubeVideoId ? 'https://youtu.be/' + t.youtubeVideoId : ''),
     [busy, B] = useState(false),
@@ -202,7 +212,7 @@ export function Editor({ t, close, save }: { t: Track; close: () => void; save: 
             </button>
           )}
         </div>
-        <Player track={track} edit={D} />
+        {preview && <Player track={track} edit={D} />}
         <button
           className="primary w-full"
           disabled={busy || !!err || !track.title.trim()}
@@ -265,17 +275,20 @@ export function PlaylistModal({
   async function fromSpotify() {
     B(true)
     M('')
+    const normal = spotify(url, 'playlist') === spotify(PLAYLIST, 'playlist')
     try {
-      const normal = spotify(url, 'playlist') === spotify(PLAYLIST, 'playlist')
       if (!cfg.spotify && normal) {
         load(library)
         return
       }
       const data = await request('spotify', { url })
       load(data.tracks)
-      if (data.skipped) M(data.skipped + ' item(ns) local(is) ou indisponível(is) foram ignorados.')
+      if (data.skipped) M('Itens locais ou indisponíveis ignorados · ' + data.skipped)
     } catch (e) {
-      M((e as Error).message)
+      if (normal) {
+        load(library)
+        M('Não foi possível atualizar pelo Spotify. A lista salva está disponível.')
+      } else M((e as Error).message)
     } finally {
       B(false)
     }
