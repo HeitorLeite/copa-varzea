@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { ResultCard } from './ResultCard'
 import {
   Check,
   Crown,
@@ -525,6 +526,7 @@ export function Final({
           </button>
         </section>
       </div>
+      <ResultCard room={r} />
       <div className="statistics">
         <article className="panel">
           <h3>

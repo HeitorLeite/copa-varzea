@@ -307,7 +307,21 @@ function Home({
   useEffect(() => {
     P(read('profile', { name: '', color: COLORS[0] }))
     const cached = read<Track[] | null>('selection', null)
-    L(mergeKnown(cached || library))
+    // Replace only the retired copies in saved selections, never an ongoing room.
+    const replacements = new Map([
+      ['72m54VmBbdjPyuMhHdqUEJ', '7wW8HwFnKatnDBIFmbOLc5'],
+      ['1aAF2xWL9xuD6X3JjiljnR', '5pgi3SjJBTZWKBZ7wj0ZCc'],
+    ])
+    const selection = (cached || library).flatMap(t => {
+      const id = replacements.get(t.id)
+      if (!id || !cached) return [t]
+      const old = t.title.toLowerCase()
+      if (!cached.some(other => other.id !== t.id && other.title.toLowerCase() === old &&
+        other.youtubeVideoId === t.youtubeVideoId)) return [t]
+      if (cached.some(other => other.id === id)) return []
+      return [library.find(track => track.id === id) || t]
+    })
+    L(mergeKnown(selection))
     const prev = read<{ room: Room } | null>('last', null)
     if (prev?.room && prev.room.stage !== 'done') Z(prev.room)
   }, [])
